@@ -1,39 +1,36 @@
 /* ============================================================
- *  APERTURE DARK THEME
+ *  PIE MODERN DARK THEME
  * ============================================================
+ *  A standalone dark theme built on the same selectors as
+ *  dark.css, so it covers every control the app uses.
  *
- *  The dark and light themes are built from the same template:
- *  every variable and every rule exists in both files, in the
- *  same order, under the same name. Only the values in .root
- *  (plus the few literals noted below) differ between them.
+ *  Palette: deep graphite surfaces, a blue accent, soft 1px
+ *  borders and rounded corners. The violet -> cyan "rainbow"
+ *  gradient is kept for progress bars, the filter buttons and
+ *  the selected tab underline.
  *
- *  Variables are JavaFX looked-up colors. A variable may point
- *  at another variable (e.g. "bg-tab: bg-base"), so it follows
- *  that colour if it changes.
- *
- *  Literals kept on purpose:
- *    - drop shadows in -fx-effect
- *    - the .terminal block (its custom properties are read by
- *      the terminal component, not by the JavaFX cascade)
+ *  Animation note: JavaFX CSS has no @keyframes and no
+ *  transitions. Motion here comes from:
+ *    - the built-in indeterminate ProgressBar/ProgressIndicator
+ *      animation, which is restyled below to use the accent
+ *      gradient and a glowing bar;
+ *    - hover/focus states that switch instantly to glow effects.
+ *  Smooth fades would need code changes, which this theme
+ *  does not make.
  *
  *  Section order:
  *     1. Variables (.root)       12. Window buttons
  *     2. Label                   13. TextArea
  *     3. Window                  14. TextField
- *     4. TabPane                 15. ListView
+ *     4. TabPane                 15. ListView / TableView
  *     5. SplitPane               16. TreeView
  *     6. ScrollPane              17. ScrollBars
- *     7. MenuBar                 18. ProgressBar
+ *     7. MenuBar                 18. ProgressBar / ProgressIndicator
  *     8. Context menu            19. Find and Replace
- *     9. Editor (RichTextFX)     20. Terminal
+ *     9. Editor (RichTextFX)     20. Terminal (literal values)
  *    10. ComboBox                21. Layout containers
- *    11. Buttons                 22. Syntax highlighting
- *
- *  Cascade notes (rules with equal specificity: the later wins):
- *    - .label comes before .window-title so the title colour
- *      is not overridden by the generic label colour.
- *    - .filter-btn-active comes before .button, as it always has.
- *    - Syntax rules come last so they override .styled-text-area .text.
+ *    11. Buttons                 22. File tree icons
+ *                                23. Syntax highlighting
  * ============================================================ */
 
 
@@ -42,117 +39,125 @@
  * ============================================================ */
 .root {
     /* Backgrounds */
-    bg-base:            #1c1f26;       /* main panels / sidebars / containers */
-    bg-deep:            #16181d;       /* editor / tab content / selected tab */
-    bg-dark:            #111317;       /* tab header area / progress track */
+    bg-base:            #14161c;       /* panels / sidebars / containers */
+    bg-deep:            #0e1015;       /* editor / tab content / selected tab */
+    bg-dark:            #0a0b0e;       /* tab header area / progress track */
     bg-tab:             bg-base;       /* unselected tab */
-    bg-hover:           #262a33;       /* tab hover */
-    bg-item-hover:      bg-hover;      /* list / combo-popup cell hover */
-    bg-input:           #20242c;       /* combo box background */
-    bg-input-hover:     #2b303b;       /* combo box hover */
-    bg-input-editable:  bg-input;      /* text field inside an editable combo box */
-    bg-list:            bg-base;       /* list view / combo popup background */
-    bg-menu:            bg-list;       /* context menu background */
-    bg-btn:             #2b303b;       /* button background */
-    bg-btn-hover:       #353b47;       /* button hover */
-    bg-btn-active:      #353b47;       /* active filter button */
-    bg-window-btn:      #2b303b;       /* maximize / minimize hover */
-    bg-window-close:    #c4372b;       /* window close button hover */
-    bg-tab-close:       #c4372b;       /* tab close button hover */
-    bg-line:            #20242c;       /* caret / active line */
+    bg-hover:           #1d2029;       /* tab hover */
+    bg-item-hover:      bg-hover;      /* list / combo popup cell hover */
+    bg-input:           #191c24;       /* combo box background */
+    bg-input-hover:     #222632;       /* combo box hover */
+    bg-input-editable:  bg-input;      /* text field in an editable combo */
+    bg-list:            bg-base;       /* list view / tree view / combo popup */
+    bg-menu:            #171a21;       /* context menu */
+    bg-btn:             #1f232d;       /* button */
+    bg-btn-hover:       #2a2f3c;       /* button hover */
+    bg-btn-active:      #2a2f3c;       /* active filter button */
+    bg-window-btn:      #1f232d;       /* maximize / minimize hover */
+    bg-window-close:    #e5484d;       /* window close hover */
+    bg-tab-close:       #e5484d;       /* tab close hover */
+    bg-line:            #1a1d26;       /* caret / active line */
     bg-lineno:          bg-deep;       /* line number gutter */
 
     /* Borders */
-    border-main:        #2c313c;       /* window / text fields / find bar */
-    border-panel:       #2c313c;       /* tab pane / progress track */
-    border-tab:         border-panel;  /* separators between tabs */
-    border-menu:        border-panel;  /* context menu / list view / combo popup */
-    border-btn:         #3a404c;       /* button border */
-    border-input:       border-btn;    /* combo box border */
-    divider:            #2c313c;       /* split-pane divider, subtle on bg-base */
+    border-main:        #232732;
+    border-panel:       #232732;
+    border-tab:         border-panel;
+    border-menu:        #2a2f3c;
+    border-btn:         #2e3442;
+    border-input:       border-btn;
+    divider:            #20242e;
 
     /* Accent */
-    accent:             #0090eb;       /* selection / hover / focus highlight */
-    accent-tab-sel:     #e7e4dd;       /* selected tab label */
-    text-on-accent:     #e7e4dd;       /* text drawn on accent backgrounds */
-    bg-selected:        #2b303b;       /* selected / hovered row, open menu (fill) */
-    text-on-selected:   #e7e4dd;       /* text on bg-selected */
+    accent:             #3b82f6;       /* blue (main accent) */
+    accent-soft:        #60a5fa;       /* lighter blue (caret, status hover) */
+    accent-rainbow:     #7c5cff;       /* violet (start of the rainbow gradient) */
+    accent-2:           #22d3ee;       /* cyan (end of the rainbow gradient) */
+    accent-tab-sel:     #f2f4f8;
+    text-on-accent:     #ffffff;
+    bg-selected:        #262b38;
+    text-on-selected:   #f2f4f8;
 
-    /* Error */
-    error: #c35c50;       /* error messages / failed states */
+    /* Error / success */
+    error:              #f87171;
+    success:            #4ade80;
 
     /* Text */
-    text-primary:       #e7e4dd;       /* list / combo cells, menu items */
-    text-secondary:     #959ba6;       /* secondary text (not used by rules; kept for code) */
-    text-bright:        #e7e4dd;       /* text areas / text fields */
-    text-control:       text-primary;  /* buttons, menu bar, editable combo */
-    text-label:         text-bright;   /* default label text */
-    text-muted:         #959ba6;       /* unselected tab labels */
-    text-prompt:        #6d737e;       /* placeholder / prompt text */
-    text-title:         text-bright;   /* window title */
-    text-selected:      text-bright;   /* selected tab */
-    text-tree:          #e7e4dd;       /* tree cells and their arrows */
-    text-arrow:         text-muted;    /* combo box arrow */
-    text-arrow-hover:   text-bright;   /* combo box arrow on hover */
-    text-window-btn:    #959ba6;       /* minimize / maximize / close glyphs */
-    text-window-close:  #ffffff;       /* close glyph on hover */
-    text-editor:        #e7e4dd;       /* editor default text */
-    text-lineno:        #6d737e;       /* line numbers */
-    caret:              text-primary;        /* editor caret */
+    text-primary:       #e4e7ee;
+    text-secondary:     #9aa1b2;
+    text-bright:        #f2f4f8;
+    text-control:       text-primary;
+    text-label:         text-bright;
+    text-muted:         #8b92a3;
+    text-prompt:        #5a6172;
+    text-title:         text-bright;
+    text-selected:      text-bright;
+    text-tree:          #e4e7ee;
+    text-arrow:         text-muted;
+    text-arrow-hover:   text-bright;
+    text-window-btn:    #9aa1b2;
+    text-window-close:  #ffffff;
+    text-editor:        #e4e7ee;
+    text-lineno:        #565d6e;
+    caret:              accent-soft;
 
     /* Scrollbar */
-    scroll-thumb:       #3a404c;       /* thumb and arrows */
+    scroll-thumb:       #2e3442;
 
     /* Syntax */
-    syn-keyword:        #e08cab;       /* keyword / type / function etc. */
-    syn-string:         #aac97c;       /* string / char / link / header */
-    syn-comment:        #878d98;       /* comments */
-    syn-number:         #7fc6d6;       /* numbers */
-    syn-error:          #e2c47c;       /* annotation / decorator / boolean / macro */
-    syn-operator:       #c9c5bd;       /* operator / punctuation / identifier */
+    syn-keyword:        #c084fc;
+    syn-string:         #86efac;
+    syn-comment:        #6b7385;
+    syn-number:         #67e8f9;
+    syn-error:          #fcd34d;
+    syn-operator:       #cbd2e0;
 
     /* File tree icons */
-    icon-folder:        #e8c46a;       /* yellow folder icon in the file tree */
-    icon-image:         #8bd17c;       /* green image file icon in the file tree */
-    icon-xml:           #f2a65a;
-    icon-md:            #93b2f0;
-    icon-cmd:           #c4a7f2;
-    icon-java:          #f07d70;
-    icon-css:           #93b2f0;
-    icon-html:          #f07d70;
-    icon-js:            #e2c47c;
-    icon-ts:            #93b2f0;
-    icon-json:          #e2c47c;
-    icon-pdf:           #f07d70;
-    icon-zip:           #8a919c;
-    icon-csv:           #8fd08a;
-    icon-txt:           #8a919c;
-    icon-sql:           #7fc6d6;
-    icon-py:            #93b2f0;
-    icon-git:           #f07d70;
-    icon-kt:            #c4a7f2;
-    icon-cpp:           #93b2f0;
-    icon-cs:            #c4a7f2;
-    icon-svg:           #f2a65a;
-    icon-docker:        #7fc6d6;
-    icon-config:        #c4a7f2;
-    icon-key:           #e2c47c;
-    icon-audio:         #e08cab;
-    icon-exe:           #8bd17c;       /* green .exe / .msi / .com icon */
-    icon-lib:           #8a919c;       /* grey .dll / .so / .lib icon */
-    icon-bin:           #7fc6d6;       /* teal .bin / .o / .obj icon */
-    icon-package:       #e2c47c;       /* yellow .apk / .deb / .rpm icon */
-    icon-disc:          #93b2f0;       /* blue .iso / .img / .dmg icon */
-    icon-db:            #7fc6d6;       /* teal .db / .sqlite icon */
-    icon-font:          #c4a7f2;       /* purple .ttf / .otf / .woff icon */
-    icon-video:         #f07d70;       /* red .mp4 / .mkv / .avi icon */
-    icon-doc:           #93b2f0;       /* blue .doc / .docx icon */
-    icon-xls:           #8fd08a;       /* green .xls / .xlsx icon */
-    icon-ppt:           #f2a65a;       /* orange .ppt / .pptx icon */
+    icon-folder:        #facc15;
+    icon-image:         #4ade80;
+    icon-xml:           #fb923c;
+    icon-md:            #7dd3fc;
+    icon-cmd:           #c084fc;
+    icon-java:          #f87171;
+    icon-css:           #60a5fa;
+    icon-html:          #f87171;
+    icon-js:            #facc15;
+    icon-ts:            #60a5fa;
+    icon-json:          #facc15;
+    icon-pdf:           #f87171;
+    icon-zip:           #94a3b8;
+    icon-csv:           #4ade80;
+    icon-txt:           #94a3b8;
+    icon-sql:           #67e8f9;
+    icon-py:            #60a5fa;
+    icon-git:           #fb7185;
+    icon-kt:            #c084fc;
+    icon-cpp:           #60a5fa;
+    icon-cs:            #c084fc;
+    icon-svg:           #fb923c;
+    icon-docker:        #67e8f9;
+    icon-config:        #c084fc;
+    icon-key:           #facc15;
+    icon-audio:         #f472b6;
+    icon-exe:           #4ade80;
+    icon-lib:           #94a3b8;
+    icon-bin:           #67e8f9;
+    icon-package:       #facc15;
+    icon-disc:          #60a5fa;
+    icon-db:            #67e8f9;
+    icon-font:          #c084fc;
+    icon-video:         #f87171;
+    icon-doc:           #60a5fa;
+    icon-xls:           #4ade80;
+    icon-ppt:           #fb923c;
 
     /* JavaFX built-in highlight colors */
     -fx-accent:              accent;
     -fx-highlight-text-fill: text-on-accent;
+    /* Default fill for every control that uses the "inner" background
+       (TreeView, ListView, TableView, TextInputControl, ...). Modena
+       uses white here, which showed up as white panel corners. */
+    -fx-control-inner-background: bg-list;
 }
 
 
@@ -166,10 +171,18 @@
 
 /* ============================================================
  *  3. WINDOW
+ *  The root pane paints the rounded window background itself.
+ *  Its radius matches default.css (8px); default-maximized.css
+ *  sets it to 0 while maximized.
  * ============================================================ */
 .window-root {
+    -fx-background-color: bg-base;
+    -fx-background-insets: 0;
     -fx-border-color: border-main;
+    -fx-border-radius: 8px;
+    -fx-background-radius: 8px;
     -fx-font-family: "Segoe UI";
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.55), 24, 0.2, 0, 6);
 }
 
 .window-title {
@@ -180,18 +193,26 @@
 
 /* ============================================================
  *  4. TABPANE
+ *  Square children (header, content, editor, tree) would poke
+ *  past the rounded border of the tab pane. Each side gets its
+ *  own corner radii so only the outer corners are rounded.
+ *  7px = 8px outer radius minus the 1px border.
+ *  Tabs are rounded pills (8px radius) that float a few pixels
+ *  above the content area instead of sitting flush on it.
  * ============================================================ */
 .tab-pane {
     -fx-background-color: bg-base;
     -fx-border-color: border-panel;
     -fx-border-width: 1px;
-    -fx-border-radius: 5px;
+    -fx-border-radius: 8px;
+    -fx-background-radius: 8px;
 }
 
 .tab-pane .tab-header-area {
-    -fx-padding: 0 0 0 0;
+    /* Bottom padding leaves a gap between the tabs and the content */
+    -fx-padding: 4px 6px 4px 6px;
     -fx-background-color: bg-dark;
-    -fx-min-height: 35px;
+    -fx-min-height: 28px;
 }
 
 .tab-pane .tab-header-area .tab-header-background {
@@ -199,11 +220,12 @@
 }
 
 .tab-pane .tab-header-area .tab {
-    -fx-padding: 2px 10px;
-    -fx-background-color: bg-tab;
-    -fx-border-color: border-tab;
-    -fx-border-width: 0 1px 0 0;
-    -fx-border-radius: 0;
+    -fx-padding: 2px 9px;
+    -fx-background-color: transparent;
+    -fx-background-radius: 8px;
+    -fx-border-color: transparent;
+    -fx-border-width: 0;
+    -fx-border-radius: 8px;
 }
 
 .tab-pane .tab-header-area .tab:hover {
@@ -211,16 +233,57 @@
 }
 
 .tab-pane .tab-header-area .tab:selected {
-    -fx-background-color: bg-deep;
-    -fx-border-width: 0 1px 2px 0;
-    -fx-border-color: transparent border-tab accent transparent;
-    -fx-border-radius: 0;
+    -fx-background-color: #1e3a5f;
+    -fx-border-width: 1px;
+    -fx-border-color: rgba(59,130,246,0.55);
+    -fx-border-insets: 0;
+    -fx-border-radius: 8px;
     -fx-text-fill: text-selected;
 }
 
 .tab-pane .tab-content-area {
     -fx-background-color: bg-deep;
     -fx-border-color: border-panel;
+}
+
+/* Corner rounding per tab side (header and content meet at the seam) */
+.tab-pane:top .tab-header-area {
+    -fx-background-radius: 7px 7px 0 0;
+}
+
+.tab-pane:top .tab-content-area {
+    -fx-background-radius: 0 0 7px 7px;
+}
+
+.tab-pane:bottom .tab-header-area {
+    -fx-background-radius: 0 0 7px 7px;
+}
+
+.tab-pane:bottom .tab-content-area {
+    -fx-background-radius: 7px 7px 0 0;
+}
+
+.tab-pane:left .tab-header-area {
+    -fx-background-radius: 7px 0 0 7px;
+}
+
+.tab-pane:left .tab-content-area {
+    -fx-background-radius: 0 7px 7px 0;
+}
+
+.tab-pane:right .tab-header-area {
+    -fx-background-radius: 0 7px 7px 0;
+}
+
+.tab-pane:right .tab-content-area {
+    -fx-background-radius: 7px 0 0 7px;
+}
+
+/* Editor content sits in a top-side tab pane: round its bottom corners */
+.tab-pane:top .tab-content-area .styled-text-area,
+.tab-pane:top .tab-content-area .scroll-pane,
+.tab-pane:top .tab-content-area .scroll-pane .viewport {
+    -fx-background-radius: 0 0 7px 7px;
 }
 
 .tab-pane .tab-header-area .tab .tab-label {
@@ -232,15 +295,24 @@
     -fx-text-fill: accent-tab-sel;
 }
 
+/* Thin X for the tab close button (the default glyph is heavy) */
+.tab-pane .tab-header-area .tab .tab-close-button {
+    -fx-shape: "M0,0 L1,0 L4,3 L7,0 L8,0 L8,1 L5,4 L8,7 L8,8 L7,8 L4,5 L1,8 L0,8 L0,7 L3,4 L0,1 Z";
+    -fx-background-color: text-muted;
+    -fx-pref-width: 14px;
+    -fx-pref-height: 14px;
+    -fx-padding: 3px;
+}
+
 .tab-pane .tab-header-area .tab .tab-close-button:hover {
     -fx-background-color: bg-tab-close;
+    -fx-background-radius: 999px;
 }
 
 .tab-pane:focused > .tab-header-area > .headers-region > .tab:selected .focus-indicator {
     -fx-border-width: 0px;
 }
 
-/* Tab pane dropdown menu button (when many tabs) */
 .tab-pane .tab-header-area .control-buttons-tab {
     -fx-background-color: transparent;
 }
@@ -258,10 +330,18 @@
     -fx-background-color: text-arrow-hover;
 }
 
+.tab-pane .icon {
+    -fx-font-size: 13px;
+}
+
+
 /* ============================================================
  *  5. SPLITPANE
+ *  Transparent so no square split-pane background sits behind
+ *  the rounded tab panes; the parent's dark background shows.
  * ============================================================ */
 .split-pane {
+    -fx-background-color: transparent;
     -fx-border-width: 0;
     -fx-background-insets: 0;
     -fx-padding: 0;
@@ -270,6 +350,10 @@
 .split-pane *.split-pane-divider {
     -fx-padding: 0 1 0 1;
     -fx-background-color: divider;
+}
+
+.split-pane *.split-pane-divider:hover {
+    -fx-background-color: accent;
 }
 
 
@@ -292,12 +376,13 @@
  * ============================================================ */
 .menu-bar {
     -fx-background-color: bg-base;
-    -fx-padding-left: 5px;
-    -fx-padding-right: 5px;
+    -fx-padding-left: 6px;
+    -fx-padding-right: 6px;
 }
 
 .menu-bar > .container > .menu-button {
     -fx-background-color: transparent;
+    -fx-background-radius: 6px;
     -fx-text-fill: text-control;
 }
 
@@ -325,24 +410,28 @@
 
 
 /* ============================================================
- *  8. CONTEXT MENU (menu dropdown items)
+ *  8. CONTEXT MENU
  * ============================================================ */
 .context-menu {
     -fx-background-color: bg-menu;
+    -fx-background-radius: 8px;
     -fx-border-color: border-menu;
     -fx-border-width: 1px;
-    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.5), 10, 0, 0, 2);
+    -fx-border-radius: 8px;
+    -fx-padding: 4px;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.6), 16, 0.1, 0, 4);
 }
 
 .menu-item {
     -fx-background-color: transparent;
+    -fx-background-radius: 5px;
     -fx-text-fill: text-primary;
-    -fx-padding-left: 5px;
-    -fx-padding-right: 5px;
+    -fx-padding-left: 6px;
+    -fx-padding-right: 6px;
 }
 
 .menu-item:hover {
-    -fx-background-color: bg-selected;
+    -fx-background-color: linear-gradient(to right, rgba(59,130,246,0.35), rgba(96,165,250,0.20));
     -fx-text-fill: text-on-selected;
 }
 
@@ -351,8 +440,6 @@
     -fx-font-size: 13px;
 }
 
-
-/* Submenu arrow: follow the item text colour in every state */
 .menu-item .arrow,
 .menu .arrow {
     -fx-background-color: text-primary;
@@ -366,8 +453,9 @@
     -fx-background-color: text-on-selected;
 }
 
+
 /* ============================================================
- *  9. EDITOR (RichTextFX styled-text-area)
+ *  9. EDITOR (RichTextFX)
  * ============================================================ */
 .styled-text-area {
     -fx-background-color: bg-deep;
@@ -383,14 +471,14 @@
 
 .styled-text-area .caret {
     -fx-stroke: caret;
+    -fx-stroke-width: 2px;
 }
 
-/* Current (caret) line */
+/* Current line: a faint blue wash, not a flat block */
 .styled-text-area .paragraph-box:has-caret {
-    -fx-background-color: bg-line;
+    -fx-background-color: linear-gradient(to right, rgba(59,130,246,0.14), rgba(59,130,246,0.03));
 }
 
-/* Line number gutter — must stay after ".styled-text-area .text" */
 .lineno {
     -fx-background-color: bg-lineno;
     -fx-font-style: normal;
@@ -408,16 +496,18 @@
     -fx-background-color: bg-input;
     -fx-border-color: border-input;
     -fx-border-width: 1px;
-    -fx-border-radius: 4px;
-    -fx-background-radius: 4px;
+    -fx-border-radius: 6px;
+    -fx-background-radius: 6px;
 }
 
 .combo-box:hover {
     -fx-background-color: bg-input-hover;
+    -fx-border-color: #3d4456;
 }
 
 .combo-box:focused {
     -fx-border-color: accent;
+    -fx-effect: dropshadow(gaussian, rgba(59,130,246,0.35), 8, 0.2, 0, 0);
 }
 
 .combo-box .list-cell {
@@ -450,12 +540,13 @@
     -fx-background-color: bg-input-editable;
 }
 
-/* Dropdown popup */
 .combo-box-popup .list-view {
     -fx-background-color: bg-list;
     -fx-border-color: border-menu;
     -fx-border-width: 1px;
-    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.5), 10, 0, 0, 2);
+    -fx-background-radius: 8px;
+    -fx-border-radius: 8px;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.6), 16, 0.1, 0, 4);
 }
 
 .combo-box-popup .list-view .list-cell {
@@ -470,7 +561,7 @@
 }
 
 .combo-box-popup .list-view .list-cell:selected {
-    -fx-background-color: bg-selected;
+    -fx-background-color: linear-gradient(to right, rgba(59,130,246,0.45), rgba(96,165,250,0.25));
     -fx-text-fill: text-on-selected;
 }
 
@@ -478,53 +569,64 @@
 /* ============================================================
  *  11. BUTTONS
  * ============================================================ */
-/* Filter button group (active/selected state) — keep before .button */
 .filter-btn-active {
-    -fx-background-color: bg-btn-active;
+    -fx-background-color: linear-gradient(to right, #7c5cff, #22d3ee);
+    -fx-text-fill: text-on-accent;
 }
 
 .filter-btn-active:disabled {
-    -fx-background-color: bg-btn-active;
+    -fx-background-color: linear-gradient(to right, #7c5cff, #22d3ee);
 }
 
 .button {
     -fx-background-color: bg-btn;
     -fx-border-color: border-btn;
+    -fx-border-width: 1px;
     -fx-text-fill: text-control;
     -fx-font-size: 12px;
     -fx-font-weight: normal;
-    -fx-padding: 4px;
-    -fx-background-radius: 4px;
-    -fx-border-radius: 4px;
+    -fx-padding: 5px 12px;
+    -fx-background-radius: 6px;
+    -fx-border-radius: 6px;
     -fx-cursor: hand;
 }
 
 .button:hover {
     -fx-background-color: bg-btn-hover;
+    -fx-border-color: #3f4659;
+    -fx-effect: dropshadow(gaussian, rgba(59,130,246,0.30), 10, 0.1, 0, 0);
+}
+
+.button:pressed {
+    -fx-background-color: #1a1d25;
+    -fx-effect: innershadow(gaussian, rgba(0,0,0,0.5), 4, 0, 0, 1);
 }
 
 .button:focused {
     -fx-border-color: accent;
 }
 
-.button:disabled {
-    -fx-opacity: 0.5;
-    -fx-cursor: default;
+.button:default {
+    -fx-background-color: linear-gradient(to right, #3b82f6, #60a5fa);
+    -fx-border-color: transparent;
+    -fx-text-fill: text-on-accent;
 }
 
+.button:disabled {
+    -fx-opacity: 0.45;
+    -fx-cursor: default;
+    -fx-effect: none;
+}
 
-/* ============================================================
- *  11.5. TOGGLE BUTTONS (manage-plugins filter buttons)
- * ============================================================ */
 .filter-toggle-button {
     -fx-background-color: bg-btn;
     -fx-border-color: border-btn;
     -fx-text-fill: text-control;
     -fx-font-size: 12px;
     -fx-font-weight: normal;
-    -fx-padding: 4px;
-    -fx-background-radius: 4px;
-    -fx-border-radius: 4px;
+    -fx-padding: 5px 12px;
+    -fx-background-radius: 6px;
+    -fx-border-radius: 6px;
     -fx-cursor: hand;
 }
 
@@ -533,7 +635,9 @@
 }
 
 .filter-toggle-button:selected {
-    -fx-background-color: bg-btn-active;
+    -fx-background-color: linear-gradient(to right, rgba(59,130,246,0.55), rgba(96,165,250,0.35));
+    -fx-border-color: transparent;
+    -fx-text-fill: text-bright;
 }
 
 .filter-toggle-button:focused {
@@ -541,13 +645,11 @@
 }
 
 .filter-toggle-button:disabled {
-    -fx-opacity: 0.5;
+    -fx-opacity: 0.45;
     -fx-cursor: default;
 }
 
-/* ============================================================
- *  11.6. STATUS BAR DROPDOWN (MenuButton, text + arrow only)
- * ============================================================ */
+/* Status bar dropdown: text + arrow only */
 .status-dropdown,
 .status-dropdown:hover,
 .status-dropdown:focused,
@@ -575,55 +677,69 @@
 .status-dropdown > .arrow-button > .arrow {
     -fx-background-color: text-muted;
     -fx-padding: 2px 3px;
-    -fx-rotate: 180;                    /* point up, matching popupSide="TOP" */
+    -fx-rotate: 180;
 }
 
-/* Highlight on hover / while open */
 .status-dropdown:hover > .label,
 .status-dropdown:showing > .label {
-    -fx-text-fill: accent;
+    -fx-text-fill: accent-soft;
 }
 
 .status-dropdown:hover > .arrow-button > .arrow,
 .status-dropdown:showing > .arrow-button > .arrow {
-    -fx-background-color: accent;
+    -fx-background-color: accent-soft;
 }
+
+.status-label {
+    -fx-font-size: 12px;
+    -fx-text-fill: text-muted;
+}
+
 
 /* ============================================================
- *  12. WINDOW BUTTONS (close / maximize / minimize)
+ *  12. WINDOW BUTTONS
+ *  Flat: no effects, no animation, no border. Minimize,
+ *  maximize and close all use the same 6px radius on all four
+ *  corners in every state. Minimize and maximize hover gray,
+ *  close hover red.
+ *  Overrides .button, so every state sets effect and radii.
  * ============================================================ */
-.button-close {
-    -fx-background-color: transparent;
-    -fx-text-fill: text-window-btn;
-    -fx-font-family: "Segoe UI Symbol";
-    -fx-border-width: 0px;
-}
-
-.button-close:hover {
-    -fx-background-color: bg-window-close;
-    -fx-text-fill: text-window-close;
-}
-
-.button-maximize {
-    -fx-background-color: transparent;
-    -fx-text-fill: text-window-btn;
-    -fx-font-family: "Segoe UI Symbol";
-    -fx-border-width: 0px;
-}
-
-.button-maximize:hover {
-    -fx-background-color: bg-window-btn;
-}
-
+.button-close,
+.button-maximize,
 .button-minimize {
     -fx-background-color: transparent;
     -fx-text-fill: text-window-btn;
     -fx-font-family: "Segoe UI Symbol";
     -fx-border-width: 0px;
+    -fx-border-color: transparent;
+    -fx-background-radius: 6px;
+    -fx-border-radius: 6px;
+    -fx-effect: none;
 }
 
-.button-minimize:hover {
+.button-maximize:hover,
+.button-minimize:hover,
+.button-maximize:pressed,
+.button-minimize:pressed,
+.button-maximize:focused,
+.button-minimize:focused {
     -fx-background-color: bg-window-btn;
+    -fx-text-fill: text-bright;
+    -fx-border-color: transparent;
+    -fx-background-radius: 6px;
+    -fx-border-radius: 6px;
+    -fx-effect: none;
+}
+
+.button-close:hover,
+.button-close:pressed,
+.button-close:focused {
+    -fx-background-color: bg-window-close;
+    -fx-text-fill: text-window-close;
+    -fx-border-color: transparent;
+    -fx-background-radius: 6px;
+    -fx-border-radius: 6px;
+    -fx-effect: none;
 }
 
 
@@ -633,12 +749,16 @@
 .text-area {
     -fx-background-color: bg-base;
     -fx-border-width: 0px;
-    -fx-padding: 5px;
+    -fx-padding: 6px;
     -fx-text-fill: text-bright;
+    -fx-background-radius: 6px;
+    -fx-highlight-fill: accent;
+    -fx-highlight-text-fill: #ffffff;
 }
 
 .text-area .content {
     -fx-background-color: bg-base;
+    -fx-background-radius: 5px;
 }
 
 
@@ -647,35 +767,49 @@
  * ============================================================ */
 .text-field {
     -fx-background-color: transparent;
-    -fx-padding-top: 2px;
-    -fx-padding-bottom: 2px;
-    -fx-padding-left: 4px;
-    -fx-padding-right: 4px;
+    -fx-padding-top: 3px;
+    -fx-padding-bottom: 3px;
+    -fx-padding-left: 6px;
+    -fx-padding-right: 6px;
     -fx-border-color: border-main;
+    -fx-background-radius: 6px;
+    -fx-border-radius: 6px;
     -fx-text-fill: text-bright;
     -fx-prompt-text-fill: text-prompt;
+    -fx-highlight-fill: accent;
+    -fx-highlight-text-fill: #ffffff;
 }
 
 .text-field .content {
     -fx-background-color: transparent;
+    -fx-background-radius: 5px;
+}
+
+.text-field:focused {
+    -fx-border-color: accent;
+    -fx-effect: dropshadow(gaussian, rgba(59,130,246,0.30), 8, 0.2, 0, 0);
+    -fx-highlight-fill: accent;
+    -fx-highlight-text-fill: #ffffff;
 }
 
 
 /* ============================================================
- *  15. LISTVIEW
+ *  15. LISTVIEW / TABLEVIEW
  * ============================================================ */
 .list-view {
     -fx-background-color: bg-list;
     -fx-border-color: border-menu;
     -fx-border-width: 1px;
-    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.5), 10, 0, 0, 2);
+    -fx-border-radius: 8px;
+    -fx-background-radius: 8px;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.5), 12, 0.1, 0, 3);
     -fx-font-family: 'JetBrains Mono';
 }
 
 .list-view .list-cell {
     -fx-background-color: transparent;
     -fx-text-fill: text-primary;
-    -fx-padding: 4px 8px;
+    -fx-padding: 5px 8px;
     -fx-font-size: 13px;
 }
 
@@ -684,12 +818,12 @@
 }
 
 .list-view .list-cell:selected {
-    -fx-background-color: bg-selected;
+    -fx-background-color: linear-gradient(to right, rgba(59,130,246,0.45), rgba(96,165,250,0.22));
     -fx-text-fill: text-on-selected;
 }
 
 .list-view .list-cell:focused {
-    -fx-background-color: bg-selected;
+    -fx-background-color: linear-gradient(to right, rgba(59,130,246,0.45), rgba(96,165,250,0.22));
     -fx-text-fill: text-on-selected;
 }
 
@@ -697,20 +831,16 @@
     -fx-background-color: bg-base;
 }
 
-
-/* ============================================================
- *  15.5. TABLEVIEW
- * ============================================================ */
 .table-view {
     -fx-background-color: bg-list;
     -fx-control-inner-background: bg-list;
     -fx-border-color: border-menu;
     -fx-border-width: 1px;
+    -fx-border-radius: 8px;
+    -fx-background-radius: 8px;
     -fx-table-cell-border-color: border-panel;
 }
 
-/* Override the viewport / virtual-flow layers that Modena paints with
-   -fx-control-inner-background — without these the background leaks through. */
 .table-view .virtual-flow,
 .table-view .virtual-flow .clipped-container,
 .table-view .virtual-flow .clipped-container .sheet {
@@ -730,18 +860,18 @@
 }
 
 .table-view .column-header .label {
-    -fx-text-fill: text-primary;
-    -fx-font-size: 12px;
-    -fx-font-weight: normal;
+    -fx-text-fill: text-secondary;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
     -fx-alignment: CENTER_LEFT;
-    -fx-padding: 0 4px;
+    -fx-padding: 0 6px;
 }
 
 .table-view .table-row-cell {
     -fx-background-color: bg-list;
     -fx-border-color: transparent transparent border-panel transparent;
     -fx-border-width: 0 0 1px 0;
-    -fx-cell-size: 24px;
+    -fx-cell-size: 26px;
 }
 
 .table-view .table-row-cell:odd {
@@ -781,20 +911,51 @@
 
 
 /* ============================================================
- *  16. TREEVIEW
+ *  16. TREEVIEW (directory navigator)
+ *  Modena paints TreeView white; every layer is set to the
+ *  dark list color here. The left-side tab pane's content
+ *  corners are rounded so the tree stays inside the border.
  * ============================================================ */
+.tree-view {
+    -fx-background-color: bg-list;
+    -fx-control-inner-background: bg-list;
+    -fx-border-width: 0;
+}
+
+.tree-view .virtual-flow,
+.tree-view .virtual-flow .clipped-container,
+.tree-view .virtual-flow .clipped-container .sheet {
+    -fx-background-color: bg-list;
+}
+
+.tab-pane:left .tab-content-area .tree-view {
+    -fx-background-radius: 0 7px 7px 0;
+}
+
 .tree-view .tree-cell {
-    -fx-background-color: bg-base;
+    -fx-background-color: transparent;
     -fx-text-fill: text-tree;
+    -fx-background-radius: 5px;
 }
 
 .tree-view .tree-cell > .tree-disclosure-node > .arrow {
     -fx-background-color: text-tree;
 }
 
+.tree-view .tree-cell:hover {
+    -fx-background-color: bg-hover;
+}
+
 .tree-view .tree-cell:selected {
-    -fx-background-color: bg-selected;
+    -fx-background-radius: 0;
+    -fx-border-radius: 0;
+    -fx-background-color: linear-gradient(to right, rgba(59,130,246,0.45), rgba(96,165,250,0.22));
     -fx-text-fill: text-on-selected;
+}
+
+.tree-view .tree-cell:selected:focused {
+    -fx-background-radius: 0;
+    -fx-border-radius: 0;
 }
 
 .tree-view .tree-cell:selected > .tree-disclosure-node > .arrow {
@@ -809,9 +970,6 @@
     -fx-font-size: 15px;
 }
 
-.tab-pane .icon {
-    -fx-font-size: 13px;
-}
 
 /* ============================================================
  *  17. SCROLLBARS
@@ -823,47 +981,87 @@
 
 .scroll-bar .thumb {
     -fx-background-color: scroll-thumb;
-    -fx-padding: 10px;
-    -fx-background-radius: 0;
+    -fx-background-radius: 6px;
+    -fx-padding: 4px;
+}
+
+.scroll-bar .thumb:hover {
+    -fx-background-color: #3d4456;
 }
 
 .scroll-bar .track {
-    -fx-background-color: bg-base;
+    -fx-background-color: transparent;
 }
 
 .scroll-bar .increment-arrow,
 .scroll-bar .decrement-arrow {
     -fx-background-color: scroll-thumb;
-    -fx-border-color: bg-base;
+    -fx-border-color: transparent;
     -fx-border-width: 0;
     -fx-background-insets: 0;
 }
 
 .scroll-bar .increment-button,
 .scroll-bar .decrement-button {
-    -fx-background-color: bg-base;
-    -fx-border-color: bg-base;
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
     -fx-border-width: 0;
     -fx-background-insets: 0;
 }
 
 
 /* ============================================================
- *  18. PROGRESSBAR
+ *  18. PROGRESSBAR / PROGRESSINDICATOR
+ *  The bar keeps the violet -> cyan rainbow gradient with a
+ *  soft glow. The indeterminate sweep is animated by JavaFX
+ *  itself, and it picks up this styling.
  * ============================================================ */
+.progress-bar,
+.progress-indicator {
+    -fx-accent: #3b82f6;
+}
+
 .progress-bar .track {
     -fx-background-color: bg-dark;
     -fx-border-color: border-panel;
     -fx-border-width: 1px;
-    -fx-background-radius: 3px;
-    -fx-border-radius: 3px;
+    -fx-background-radius: 999px;
+    -fx-border-radius: 999px;
 }
 
 .progress-bar .bar {
-    -fx-background-color: accent;
+    -fx-background-color: linear-gradient(to right, #7c5cff, #22d3ee);
     -fx-background-insets: 1px;
-    -fx-background-radius: 2px;
+    -fx-background-radius: 999px;
     -fx-padding: 3px;
+    -fx-effect: dropshadow(gaussian, rgba(124,92,255,0.55), 10, 0.2, 0, 0);
+}
+
+.progress-bar:indeterminate .bar {
+    -fx-background-color: linear-gradient(to right, transparent, #7c5cff, #22d3ee, transparent);
+}
+
+.progress-bar.success .bar {
+    -fx-background-color: linear-gradient(to right, #22c55e, #4ade80);
+    -fx-effect: dropshadow(gaussian, rgba(74,222,128,0.5), 10, 0.2, 0, 0);
+}
+
+.progress-bar.error .bar {
+    -fx-background-color: linear-gradient(to right, #ef4444, #f87171);
+    -fx-effect: dropshadow(gaussian, rgba(248,113,113,0.5), 10, 0.2, 0, 0);
+}
+
+.progress-indicator .progress-indicator-track {
+    -fx-background-color: bg-dark;
+}
+
+.progress-indicator .percentage {
+    -fx-font-size: 11px;
+    -fx-fill: text-primary;
+}
+
+.progress-indicator .indicator {
+    -fx-background-color: linear-gradient(to right, #7c5cff, #22d3ee);
 }
 
 
@@ -871,19 +1069,21 @@
  *  19. FIND AND REPLACE
  * ============================================================ */
 .find-replace-box {
-    -fx-border-width: 0 0 1 0;
+    -fx-background-color: bg-base;
+    -fx-border-width: 0 0 1px 0;
     -fx-border-color: border-main;
+    -fx-padding: 6px;
 }
 
 
 /* ============================================================
- *  20. TERMINAL (literal values — read by the terminal component)
+ *  20. TERMINAL (literal values, read by the terminal component)
  * ============================================================ */
 .terminal {
-    -fx-background-color: #16181d;
-    -fx-foreground-color: #e7e4dd;
-    -fx-selection-foreground-color: #e7e4dd;
-    -fx-selection-background-color: #0090eb;
+    -fx-background-color: #0e1015;
+    -fx-foreground-color: #e4e7ee;
+    -fx-selection-foreground-color: #f2f4f8;
+    -fx-selection-background-color: #3b82f6;
 }
 
 
@@ -902,8 +1102,9 @@ HBox {
     -fx-background-color: bg-base;
 }
 
+
 /* ============================================================
- *  22. DIRECTORY NAVIGATOR ICONS
+ *  22. FILE TREE ICONS
  * ============================================================ */
 .icon-folder {
     -fx-font-family: "tabler-filled";
@@ -935,96 +1136,6 @@ HBox {
     -fx-text-fill: icon-cmd;
 }
 
-.icon-java {
-    -fx-font-family: "tabler-outline";
-    -fx-text-fill: icon-java;
-}
-
-.icon-css {
-    -fx-font-family: "tabler-outline";
-    -fx-text-fill: icon-css;
-}
-
-.icon-html {
-    -fx-font-family: "tabler-outline";
-    -fx-text-fill: icon-html;
-}
-
-.icon-js {
-    -fx-font-family: "tabler-outline";
-    -fx-text-fill: icon-js;
-}
-
-.icon-ts {
-    -fx-font-family: "tabler-outline";
-    -fx-text-fill: icon-ts;
-}
-
-.icon-json {
-    -fx-font-family: "tabler-outline";
-    -fx-text-fill: icon-json;
-}
-
-.icon-pdf {
-    -fx-font-family: "tabler-outline";
-    -fx-text-fill: icon-pdf;
-}
-
-.icon-zip {
-    -fx-font-family: "tabler-outline";
-    -fx-text-fill: icon-zip;
-}
-
-.icon-csv {
-    -fx-font-family: "tabler-outline";
-    -fx-text-fill: icon-csv;
-}
-
-.icon-txt {
-    -fx-font-family: "tabler-outline";
-    -fx-text-fill: icon-txt;
-}
-
-.icon-sql {
-    -fx-font-family: "tabler-outline";
-    -fx-text-fill: icon-sql;
-}
-
-.icon-py {
-    -fx-font-family: "tabler-outline";
-    -fx-text-fill: icon-py;
-}
-
-.icon-git {
-    -fx-font-family: "tabler-outline";
-    -fx-text-fill: icon-git;
-}
-
-.icon-kt {
-    -fx-font-family: "tabler-outline";
-    -fx-text-fill: icon-kt;
-}
-
-.icon-cpp {
-    -fx-font-family: "tabler-outline";
-    -fx-text-fill: icon-cpp;
-}
-
-.icon-cs {
-    -fx-font-family: "tabler-outline";
-    -fx-text-fill: icon-cs;
-}
-
-.icon-svg {
-    -fx-font-family: "tabler-outline";
-    -fx-text-fill: icon-svg;
-}
-
-.icon-docker {
-    -fx-font-family: "tabler-outline";
-    -fx-text-fill: icon-docker;
-}
-
 .icon-config {
     -fx-font-family: "tabler-filled";
     -fx-text-fill: icon-config;
@@ -1040,149 +1151,114 @@ HBox {
     -fx-text-fill: icon-audio;
 }
 
-.icon-exe {
-    -fx-font-family: "tabler-outline";
-    -fx-text-fill: icon-exe;
-}
-
-.icon-lib {
-    -fx-font-family: "tabler-outline";
-    -fx-text-fill: icon-lib;
-}
-
-.icon-bin {
-    -fx-font-family: "tabler-outline";
-    -fx-text-fill: icon-bin;
-}
-
-.icon-package {
-    -fx-font-family: "tabler-outline";
-    -fx-text-fill: icon-package;
-}
-
-.icon-disc {
-    -fx-font-family: "tabler-outline";
-    -fx-text-fill: icon-disc;
-}
-
-.icon-db {
-    -fx-font-family: "tabler-outline";
-    -fx-text-fill: icon-db;
-}
-
-.icon-font {
-    -fx-font-family: "tabler-outline";
-    -fx-text-fill: icon-font;
-}
-
-.icon-video {
-    -fx-font-family: "tabler-outline";
-    -fx-text-fill: icon-video;
-}
-
-.icon-doc {
-    -fx-font-family: "tabler-outline";
-    -fx-text-fill: icon-doc;
-}
-
-.icon-xls {
-    -fx-font-family: "tabler-outline";
-    -fx-text-fill: icon-xls;
-}
-
+.icon-java,
+.icon-css,
+.icon-html,
+.icon-js,
+.icon-ts,
+.icon-json,
+.icon-pdf,
+.icon-zip,
+.icon-csv,
+.icon-txt,
+.icon-sql,
+.icon-py,
+.icon-git,
+.icon-kt,
+.icon-cpp,
+.icon-cs,
+.icon-svg,
+.icon-docker,
+.icon-exe,
+.icon-lib,
+.icon-bin,
+.icon-package,
+.icon-disc,
+.icon-db,
+.icon-font,
+.icon-video,
+.icon-doc,
+.icon-xls,
 .icon-ppt {
     -fx-font-family: "tabler-outline";
-    -fx-text-fill: icon-ppt;
 }
+
+.icon-java    { -fx-text-fill: icon-java; }
+.icon-css     { -fx-text-fill: icon-css; }
+.icon-html    { -fx-text-fill: icon-html; }
+.icon-js      { -fx-text-fill: icon-js; }
+.icon-ts      { -fx-text-fill: icon-ts; }
+.icon-json    { -fx-text-fill: icon-json; }
+.icon-pdf     { -fx-text-fill: icon-pdf; }
+.icon-zip     { -fx-text-fill: icon-zip; }
+.icon-csv     { -fx-text-fill: icon-csv; }
+.icon-txt     { -fx-text-fill: icon-txt; }
+.icon-sql     { -fx-text-fill: icon-sql; }
+.icon-py      { -fx-text-fill: icon-py; }
+.icon-git     { -fx-text-fill: icon-git; }
+.icon-kt      { -fx-text-fill: icon-kt; }
+.icon-cpp     { -fx-text-fill: icon-cpp; }
+.icon-cs      { -fx-text-fill: icon-cs; }
+.icon-svg     { -fx-text-fill: icon-svg; }
+.icon-docker  { -fx-text-fill: icon-docker; }
+.icon-exe     { -fx-text-fill: icon-exe; }
+.icon-lib     { -fx-text-fill: icon-lib; }
+.icon-bin     { -fx-text-fill: icon-bin; }
+.icon-package { -fx-text-fill: icon-package; }
+.icon-disc    { -fx-text-fill: icon-disc; }
+.icon-db      { -fx-text-fill: icon-db; }
+.icon-font    { -fx-text-fill: icon-font; }
+.icon-video   { -fx-text-fill: icon-video; }
+.icon-doc     { -fx-text-fill: icon-doc; }
+.icon-xls     { -fx-text-fill: icon-xls; }
+.icon-ppt     { -fx-text-fill: icon-ppt; }
+
+
 /* ============================================================
- *  23. SYNTAX HIGHLIGHTING (grammars)
+ *  23. SYNTAX HIGHLIGHTING
  * ============================================================ */
-.styled-text-area .keyword {
+.styled-text-area .keyword,
+.styled-text-area .type,
+.styled-text-area .division,
+.styled-text-area .section,
+.styled-text-area .level,
+.styled-text-area .function,
+.styled-text-area .selector,
+.styled-text-area .variable,
+.styled-text-area .tag,
+.styled-text-area .preprocessor,
+.styled-text-area .lifetime {
     -fx-fill: syn-keyword;
 }
 
-.styled-text-area .type {
-    -fx-fill: syn-keyword;
-}
-
-.styled-text-area .string {
-    -fx-fill: syn-string;
-}
-
-.styled-text-area .char {
+.styled-text-area .string,
+.styled-text-area .char,
+.styled-text-area .header,
+.styled-text-area .link {
     -fx-fill: syn-string;
 }
 
 .styled-text-area .comment {
     -fx-fill: syn-comment;
+    -fx-font-style: italic;
 }
 
 .styled-text-area .number {
     -fx-fill: syn-number;
 }
 
-.styled-text-area .annotation {
+.styled-text-area .annotation,
+.styled-text-area .decorator,
+.styled-text-area .attribute,
+.styled-text-area .boolean,
+.styled-text-area .macro {
     -fx-fill: syn-error;
 }
 
-.styled-text-area .decorator {
-    -fx-fill: syn-error;
-}
-
-.styled-text-area .operator {
-    -fx-fill: syn-operator;
-}
-
-.styled-text-area .punctuation {
-    -fx-fill: syn-operator;
-}
-
+.styled-text-area .operator,
+.styled-text-area .punctuation,
 .styled-text-area .identifier {
     -fx-fill: syn-operator;
-}
-
-.styled-text-area .division {
-    -fx-fill: syn-keyword;
-}
-
-.styled-text-area .section {
-    -fx-fill: syn-keyword;
-}
-
-.styled-text-area .level {
-    -fx-fill: syn-keyword;
-}
-
-.styled-text-area .function {
-    -fx-fill: syn-keyword;
-}
-
-.styled-text-area .selector {
-    -fx-fill: syn-keyword;
-}
-
-.styled-text-area .variable {
-    -fx-fill: syn-keyword;
-}
-
-.styled-text-area .tag {
-    -fx-fill: syn-keyword;
-}
-
-.styled-text-area .attribute {
-    -fx-fill: syn-error;
-}
-
-.styled-text-area .preprocessor {
-    -fx-fill: syn-keyword;
-}
-
-.styled-text-area .boolean {
-    -fx-fill: syn-error;
-}
-
-.styled-text-area .header {
-    -fx-fill: syn-string;
 }
 
 .styled-text-area .bold {
@@ -1193,14 +1269,8 @@ HBox {
     -fx-font-style: italic;
 }
 
-.styled-text-area .link {
-    -fx-fill: syn-string;
-}
-
-.styled-text-area .lifetime {
-    -fx-fill: syn-keyword;
-}
-
-.styled-text-area .macro {
-    -fx-fill: syn-error;
+/* Code errors */
+.code-area .text.error {
+    -fx-fill: error;
+    -fx-underline: true;
 }
