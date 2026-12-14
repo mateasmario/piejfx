@@ -10,11 +10,11 @@
             <AnchorPane fx:id="titleBarAnchorPane" onMouseClicked="#handleDoubleClickAction" onMouseDragged="#handleMovementAction" onMousePressed="#handleClickAction" prefHeight="40.0" prefWidth="475.0">
                 <children>
                     <Label fx:id="titleBarLabel" alignment="CENTER" layoutY="12.0" prefHeight="17.0" prefWidth="475.0" styleClass="window-title" text="PieJFX Pre-Alpha 2025.1" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0" />
-                    <Button fx:id="closeButton" layoutX="439.0" layoutY="5.0" mnemonicParsing="false" onAction="#onCloseButtonClick" prefHeight="30.0" prefWidth="46.0" styleClass="button-close" text="✕" AnchorPane.rightAnchor="6.0">
+                    <Button fx:id="closeButton" layoutX="439.0" layoutY="5.0" mnemonicParsing="false" onAction="#onCloseButtonClick" prefHeight="30.0" prefWidth="46.0" styleClass="button-close" focusTraversable="false" text="✕" AnchorPane.rightAnchor="6.0">
                     </Button>
-                    <Button fx:id="maximizeButton" layoutX="404.0" layoutY="5.0" mnemonicParsing="false" onAction="#onMaximizeButtonClick" prefHeight="30.0" prefWidth="46.0" styleClass="button-maximize" text="□" AnchorPane.rightAnchor="58.0">
+                    <Button fx:id="maximizeButton" layoutX="404.0" layoutY="5.0" mnemonicParsing="false" onAction="#onMaximizeButtonClick" prefHeight="30.0" prefWidth="46.0" styleClass="button-maximize" focusTraversable="false" text="□" AnchorPane.rightAnchor="58.0">
                     </Button>
-                    <Button fx:id="minimizeButton" layoutX="369.0" layoutY="5.0" mnemonicParsing="false" onAction="#onMinimizeButtonClick" prefHeight="30.0" prefWidth="46.0" styleClass="button-minimize" text="─" AnchorPane.rightAnchor="110.0">
+                    <Button fx:id="minimizeButton" layoutX="369.0" layoutY="5.0" mnemonicParsing="false" onAction="#onMinimizeButtonClick" prefHeight="30.0" prefWidth="46.0" styleClass="button-minimize" focusTraversable="false" text="─" AnchorPane.rightAnchor="110.0">
                     </Button>
                 </children>
             </AnchorPane>

@@ -10,9 +10,9 @@
             <AnchorPane fx:id="titleBarAnchorPane" onMouseDragged="#handleMovementAction" onMousePressed="#handleClickAction" prefHeight="35.0" prefWidth="350.0">
                 <children>
                     <Label fx:id="windowTitle" alignment="CENTER" layoutY="12.0" prefHeight="17.0" prefWidth="350.0" styleClass="window-title" text="New" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0" />
-                    <Button fx:id="closeButton" mnemonicParsing="false" onAction="#onCloseButtonClick" prefHeight="25.0" prefWidth="40.0" styleClass="button-close" text="✕" AnchorPane.rightAnchor="5.0" AnchorPane.topAnchor="5.0">
+                    <Button fx:id="closeButton" mnemonicParsing="false" onAction="#onCloseButtonClick" prefHeight="25.0" prefWidth="40.0" styleClass="button-close" focusTraversable="false" text="✕" AnchorPane.rightAnchor="5.0" AnchorPane.topAnchor="5.0">
                     </Button>
-                    <Button fx:id="minimizeButton" mnemonicParsing="false" onAction="#onMinimizeButtonClick" prefHeight="25.0" prefWidth="40.0" styleClass="button-minimize" text="─" AnchorPane.rightAnchor="50.0" AnchorPane.topAnchor="5.0">
+                    <Button fx:id="minimizeButton" mnemonicParsing="false" onAction="#onMinimizeButtonClick" prefHeight="25.0" prefWidth="40.0" styleClass="button-minimize" focusTraversable="false" text="─" AnchorPane.rightAnchor="50.0" AnchorPane.topAnchor="5.0">
                     </Button>
                 </children>
             </AnchorPane>

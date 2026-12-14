@@ -459,6 +459,12 @@
  * ============================================================ */
 .styled-text-area {
     -fx-background-color: bg-deep;
+    -fx-highlight-text-fill: #f2f4f8;
+}
+
+/* Selection fill: RichTextFX paints the selection with its own .main-selection shape and ignores -fx-highlight-fill on the area. Keep equal to .terminal -fx-selection-background-color. */
+.styled-text-area .main-selection {
+    -fx-highlight-fill: #3b82f6;
 }
 
 .styled-text-area .content {

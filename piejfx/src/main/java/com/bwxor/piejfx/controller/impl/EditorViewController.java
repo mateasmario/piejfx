@@ -154,6 +154,13 @@ public class EditorViewController extends MaximizableViewController {
         ServiceState.instance.getThemeService().loadMenuWithThemes(ThemeState.instance.getThemes());
     }
 
+    public void focusCodeArea() {
+        Tab selectedTab = editorTabPane.getSelectionModel().getSelectedItem();
+        if (selectedTab != null && selectedTab.getContent() instanceof VBox vBox && vBox.getChildren().getLast() instanceof CodeArea codeArea) {
+            codeArea.requestFocus();
+        }
+    }
+
     @FXML
     public void onCloseButtonClick() {
         int size = editorTabPane.getTabs().size();

@@ -79,7 +79,7 @@
     text-on-accent:     #ffffff;
     bg-selected:        #dfe7f7;
     text-on-selected:   #0f172a;
-    text-selection:     #93c5fd;       /* text selection background (light blue) */
+    text-selection:     #bfdbfe;       /* text selection background (light blue) */
 
     /* Error / success */
     error:              #dc2626;
@@ -116,7 +116,7 @@
     syn-operator:       #1e2330;
 
     /* File tree icons */
-    icon-folder:        #ca8a04;
+    icon-folder:        #ce9318;
     icon-image:         #16a34a;
     icon-xml:           #ea580c;
     icon-md:            #0284c7;
@@ -462,6 +462,12 @@
  * ============================================================ */
 .styled-text-area {
     -fx-background-color: bg-deep;
+    -fx-highlight-text-fill: #0f172a;
+}
+
+/* Selection fill: RichTextFX paints the selection with its own .main-selection shape and ignores -fx-highlight-fill on the area. Keep equal to .terminal -fx-selection-background-color. */
+.styled-text-area .main-selection {
+    -fx-highlight-fill: #bfd4f7;
 }
 
 .styled-text-area .content {

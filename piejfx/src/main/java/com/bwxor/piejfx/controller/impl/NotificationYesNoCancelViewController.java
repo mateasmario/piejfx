@@ -2,15 +2,24 @@ package com.bwxor.piejfx.controller.impl;
 
 import com.bwxor.piejfx.controller.MovableViewController;
 import com.bwxor.plugin.type.NotificationYesNoCancelOption;
+import javafx.application.Platform;
 import javafx.fxml.FXML;
+import javafx.scene.control.Button;
 import javafx.scene.control.TextArea;
 import javafx.stage.Stage;
 
 public class NotificationYesNoCancelViewController extends MovableViewController {
     @FXML
     private TextArea notificationText;
+    @FXML
+    private Button buttonYes;
 
     private NotificationYesNoCancelOption pickedOption;
+
+    @FXML
+    public void initialize() {
+        Platform.runLater(buttonYes::requestFocus);
+    }
 
     public NotificationYesNoCancelOption getPickedOption() {
         return pickedOption;

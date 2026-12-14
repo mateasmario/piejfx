@@ -6,6 +6,7 @@ import com.bwxor.piejfx.state.HostServicesState;
 import com.bwxor.piejfx.state.ServiceState;
 import com.bwxor.piejfx.state.StageState;
 import com.bwxor.piejfx.state.ThemeState;
+import javafx.application.Platform;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
 import javafx.scene.image.Image;
@@ -57,6 +58,7 @@ public class Application extends javafx.application.Application {
         serviceState.getResizeService().addResizeListener(stage);
 
         stage.show();
+        Platform.runLater(controller::focusCodeArea);
 
         scene.getStylesheets().add(AppDirConstants.DEFAULT_STYLES_FILE.toUri().toURL().toExternalForm());
         scene.getStylesheets().add(ThemeState.instance.getCurrentTheme().getUrl().toExternalForm());
