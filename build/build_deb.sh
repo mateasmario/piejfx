@@ -1,6 +1,15 @@
 #!/bin/bash
 
-# Pie for Linux
+# Pie for Linux - DEB build
+
+# jpackage needs dpkg-deb and fakeroot to produce a .deb
+for tool in dpkg-deb fakeroot; do
+    if ! command -v "$tool" >/dev/null 2>&1; then
+        echo "$tool not found."
+        echo "Install it with: sudo apt install dpkg fakeroot"
+        exit 1
+    fi
+done
 
 echo "Removing residual files..."
 rm -rf deps/
@@ -39,26 +48,22 @@ if [ $? -ne 0 ]; then
     exit 1
 fi
 
-echo "Removing version from plugin jar..."
-
 echo "Running jpackage command..."
 cd ../build || exit
 
-# Note: Changed --type to app-image for Linux. 
-# You can change it to "deb" or "rpm" if you have the tools installed.
-# Also replaced .ico with .png as Linux typically uses PNG for icons.
-jpackage --type app-image \
+jpackage --type deb \
   --input deps \
   --name Pie \
   --main-jar pie.jar \
   --main-class com.bwxor.piejfx.Launcher \
   --dest output \
-  --icon ../piejfx/src/main/resources/com/bwxor/piejfx/img/icons/icon.png
+  --icon ../piejfx/src/main/resources/com/bwxor/piejfx/img/icons/icon.png \
+  --linux-shortcut
 
 if [ $? -ne 0 ]; then
     echo "jpackage failed."
     exit 1
 fi
 
-echo "Build success."
+echo "Build success. DEB is in the output folder."
 read -p "Press enter to continue..."
