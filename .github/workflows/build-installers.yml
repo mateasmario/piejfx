@@ -1,7 +1,4 @@
 name: Build installers
-env:
-  JAVA_VERSION: '25'
-  JAVA_DISTRIBUTION: temurin
   
 # Runs on every push to any branch (tag pushes are skipped so a release tag
 # doesn't trigger a second, duplicate build). Can also be started by hand.
@@ -21,7 +18,7 @@ concurrency:
 
 env:
   # Set these to match the JDK your project builds with.
-  JAVA_VERSION: '21'
+  JAVA_VERSION: '25'
   JAVA_DISTRIBUTION: temurin
 
 jobs:
