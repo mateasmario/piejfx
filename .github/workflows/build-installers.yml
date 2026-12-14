@@ -1,0 +1,134 @@
+name: Build installers
+  
+# Runs on every push to any branch (tag pushes are skipped so a release tag
+# doesn't trigger a second, duplicate build). Can also be started by hand.
+on:
+  push:
+    branches: ['**']
+  workflow_dispatch:
+
+permissions:
+  contents: write   # needed to upload assets to the release
+
+# If you push again while a build is running, cancel the older one so two
+# runs never race to overwrite the release assets.
+concurrency:
+  group: build-installers
+  cancel-in-progress: true
+
+env:
+  # Set these to match the JDK your project builds with.
+  JAVA_VERSION: '25'
+  JAVA_DISTRIBUTION: temurin
+
+jobs:
+  windows:
+    name: Windows (.exe)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: ${{ env.JAVA_DISTRIBUTION }}
+          java-version: ${{ env.JAVA_VERSION }}
+          cache: maven
+
+      # jpackage --type exe needs the WiX Toolset. Newer Windows runner images
+      # no longer ship it, so install it if it's missing.
+      - name: Ensure WiX Toolset is available
+        shell: pwsh
+        run: |
+          if (-not (Get-Command candle.exe -ErrorAction SilentlyContinue)) {
+            choco install wixtoolset --no-progress -y
+            $wix = Get-ChildItem "${env:ProgramFiles(x86)}\WiX Toolset v3*" | Select-Object -First 1
+            "$($wix.FullName)\bin" | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
+          }
+
+      # The script ends with `pause`; feeding it NUL makes it return right away.
+      - name: Run build_windows.bat
+        working-directory: build
+        shell: cmd
+        run: |
+          call build_windows.bat < NUL
+          if errorlevel 1 exit /b 1
+
+      - name: Rename installer
+        shell: bash
+        run: |
+          mkdir -p dist
+          mv build/output/*.exe dist/pie_installer.exe
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installer-exe
+          path: dist/pie_installer.exe
+          if-no-files-found: error
+
+  linux:
+    name: Linux (.${{ matrix.type }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - type: deb
+            script: build_deb.sh
+            packages: fakeroot   # jpackage uses fakeroot + dpkg-deb for .deb
+          - type: rpm
+            script: build_rpm.sh
+            packages: rpm        # provides rpmbuild on Ubuntu
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: ${{ env.JAVA_DISTRIBUTION }}
+          java-version: ${{ env.JAVA_VERSION }}
+          cache: maven
+
+      - name: Install packaging tools
+        run: sudo apt-get update && sudo apt-get install -y ${{ matrix.packages }}
+
+      # The script ends with `read -p`; piping in a newline answers it.
+      - name: Run ${{ matrix.script }}
+        working-directory: build
+        run: echo | bash ${{ matrix.script }}
+
+      - name: Rename installer
+        run: |
+          mkdir -p dist
+          mv build/output/*.${{ matrix.type }} dist/pie_installer.${{ matrix.type }}
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installer-${{ matrix.type }}
+          path: dist/pie_installer.${{ matrix.type }}
+          if-no-files-found: error
+
+  publish:
+    name: Upload to latest release
+    needs: [windows, linux]   # only touch the release if all three builds succeeded
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: installer-*
+          merge-multiple: true
+          path: dist
+
+      - name: Upload (overwriting existing assets)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          tag=$(gh release view --json tagName --jq .tagName) || {
+            echo "::error::No published release found. Create one on GitHub first."
+            exit 1
+          }
+          echo "Uploading to release $tag"
+          gh release upload "$tag" \
+            dist/pie_installer.exe \
+            dist/pie_installer.deb \
+            dist/pie_installer.rpm \
+            --clobber
