@@ -434,7 +434,7 @@
 }
 
 .menu-item:hover {
-    -fx-background-color: linear-gradient(to right, rgba(74,124,240,0.14), rgba(59,130,246,0.06));
+    -fx-background-color: linear-gradient(to right, rgba(74,124,240,0.17), rgba(59,130,246,0.12));
     -fx-text-fill: text-on-selected;
 }
 
