@@ -509,6 +509,20 @@ public class FolderTreeViewService implements PluginFolderTreeViewService {
         }
     }
 
+    public void openFiles(TreeView folderTreeView) {
+        ServiceState serviceState = ServiceState.instance;
+
+        var selectedItems = new ArrayList<>(folderTreeView.getSelectionModel().getSelectedItems());
+
+        for (Object s : selectedItems) {
+            File f = ((FileTreeItem) s).getFile();
+
+            if (!f.isDirectory()) {
+                serviceState.getFileService().openFile(f);
+            }
+        }
+    }
+
     public void deleteFiles(TreeView folderTreeView) {
         ServiceState serviceState = ServiceState.instance;
 

@@ -115,6 +115,8 @@ public class EditorViewController extends MaximizableViewController {
             } else {
                 if (e.getCode().equals(KeyCode.DELETE)) {
                     serviceState.getFolderTreeViewService().deleteFiles(folderTreeView);
+                } else if (e.getCode().equals(KeyCode.ENTER)) {
+                    serviceState.getFolderTreeViewService().openFiles(folderTreeView);
                 }
             }
         });
