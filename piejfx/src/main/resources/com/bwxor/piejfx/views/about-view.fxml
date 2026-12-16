@@ -28,7 +28,7 @@
                         <Insets bottom="10.0" />
                     </VBox.margin>
                 </ImageView>
-                <Label text="PieJFX Pre-Alpha 2026.1">
+                <Label text="PieJFX 2026.2">
                     <font>
                         <Font size="20.0" />
                     </font>
