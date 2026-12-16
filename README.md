@@ -144,9 +144,9 @@ sample-plugin/
 ## Official plugins
 piejfx is built like Eclipse: it provides proper extensibility support, but without any plugins, it is raw. Currently, several official plugins are maintained.
 
-1. [piejfx-maven-plugin](https://github.com/pie-plugins/piejfx-maven-plugin)
-2. [piejfx-git-plugin](https://github.com/pie-plugins/piejfx-git-plugin)
-3. [piejfx-documentation-plugin](https://github.com/pie-plugins/piejfx-documentation-plugin)
-4. [crumb](https://github.com/pie-plugins/crumb)
-5. [drp](https://github.com/pie-plugins/drp)
+1. [Maven](https://github.com/pie-plugins/maven)
+2. [Git](https://github.com/pie-plugins/git)
+3. [DocuGen](https://github.com/pie-plugins/docugen)
+4. [Crumb](https://github.com/pie-plugins/crumb)
+5. [DRP](https://github.com/pie-plugins/drp)
 
