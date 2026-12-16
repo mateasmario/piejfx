@@ -431,15 +431,7 @@ public class FolderTreeViewService implements PluginFolderTreeViewService {
         CodeAreaState codeAreaState = CodeAreaState.instance;
         UIState uiState = UIState.instance;
 
-        String itemViewPrefix;
-
         File file = ((FileTreeItem) folderTreeView.getSelectionModel().getSelectedItem()).getFile();
-
-        if (file.isDirectory()) {
-            itemViewPrefix = "\uD83D\uDCC1";
-        } else {
-            itemViewPrefix = "";
-        }
 
         RenameFileResponse response = serviceState.getFileService().showRenameFileWindow(file.getName());
 
@@ -451,7 +443,7 @@ public class FolderTreeViewService implements PluginFolderTreeViewService {
 
                 if (!fileWithPotentialNewName.exists()) {
                     var treeItemToRename = (FileTreeItem) folderTreeView.getSelectionModel().getSelectedItem();
-                    treeItemToRename.setValue(itemViewPrefix + " " + fileWithPotentialNewName.getName());
+                    treeItemToRename.setValue(fileWithPotentialNewName.getName());
                     treeItemToRename.setFile(fileWithPotentialNewName);
 
                     // If a file, update it in the TabPane and title bar view
