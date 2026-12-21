@@ -28,6 +28,7 @@ import java.util.concurrent.CompletableFuture;
 
 public class EditorViewController extends MaximizableViewController {
     private List<String> parameters;
+    private boolean themesMenuLoaded = false;
     @FXML
     private Label titleBarLabel;
     @FXML
@@ -120,7 +121,13 @@ public class EditorViewController extends MaximizableViewController {
                 }
             }
         });
+    }
 
+    /**
+     * Loads plugins in the background, then runs their onLoad hooks on the FX thread.
+     * Called after the window has been shown so it stays off the startup path.
+     */
+    public void loadPlugins() {
         CompletableFuture.runAsync(() ->
                 LoadedPluginsState.instance.setPlugins(ServiceState.instance.getPluginService().getPlugins())
         ).thenRun(() ->
@@ -153,7 +160,19 @@ public class EditorViewController extends MaximizableViewController {
         // Initialize word wrap label state
         updateWordWrapLabelText();
 
-        ServiceState.instance.getThemeService().loadMenuWithThemes(ThemeState.instance.getThemes());
+        // JavaFX won't open an empty menu, so keep a disabled placeholder until the real items are built
+        MenuItem loadingItem = new MenuItem("Loading themes...");
+        loadingItem.setDisable(true);
+        themesMenu.getItems().add(loadingItem);
+
+        // Theme items are built the first time the Themes menu opens, not at startup
+        themesMenu.setOnShowing(_ -> {
+            if (!themesMenuLoaded) {
+                themesMenuLoaded = true;
+                themesMenu.getItems().remove(loadingItem);
+                ServiceState.instance.getThemeService().loadMenuWithThemes(ThemeState.instance.getThemes());
+            }
+        });
     }
 
     public void focusCodeArea() {
