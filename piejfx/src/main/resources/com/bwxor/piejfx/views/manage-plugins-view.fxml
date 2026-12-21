@@ -57,7 +57,7 @@
                         </children>
                         <Region HBox.hgrow="ALWAYS"/>
                         <Button fx:id="refreshButton"  text="Refresh"  mnemonicParsing="false" onAction="#onRefreshButtonClick"/>
-                        <Button fx:id="settingsButton" text="Settings" mnemonicParsing="false" onAction="#onSettingsButtonClick">
+                        <Button fx:id="settingsButton" text="Repositories" mnemonicParsing="false" onAction="#onSettingsButtonClick">
                             <HBox.margin>
                                 <Insets left="6.0"/>
                             </HBox.margin>
