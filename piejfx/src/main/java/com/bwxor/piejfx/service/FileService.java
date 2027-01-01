@@ -267,6 +267,7 @@ public class FileService implements PluginFileService {
 
         folderTreeViewState.setOpenedFolder(folder);
         serviceState.getFolderTreeViewService().showFolderTreeView();
+        serviceState.getDirWatcher().watch(folder);
         serviceState.getPluginService().invokeOnOpenFolder(folder);
     }
 

@@ -25,6 +25,7 @@ public class ServiceState {
     private RepositoriesConfigService repositoriesConfigService;
     private RepositoriesSettingsViewService repositoriesSettingsViewService;
     private SyntaxErrorService syntaxErrorService;
+    private DirWatcher dirWatcher;
     public static final ServiceState instance = new ServiceState();
 
     private ServiceState() {
@@ -197,6 +198,14 @@ public class ServiceState {
         }
 
         return repositoriesSettingsViewService;
+    }
+
+    public DirWatcher getDirWatcher() {
+        if (dirWatcher == null) {
+            dirWatcher = new DirWatcher();
+        }
+
+        return dirWatcher;
     }
 
     public SyntaxErrorService getSyntaxErrorService() {
