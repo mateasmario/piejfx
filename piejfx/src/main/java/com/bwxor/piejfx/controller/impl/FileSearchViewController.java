@@ -116,7 +116,6 @@ public class FileSearchViewController extends MovableViewController {
     @FXML
     public void onSearchTextChanged() {
         String searchTerm = searchTextField.getText().trim().toLowerCase();
-        System.out.println("[search for file name] " + searchTextField.getText());
         long generation = searchGeneration.incrementAndGet();
         matchingFiles.clear();
         
