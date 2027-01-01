@@ -309,9 +309,9 @@ public class EditorViewController extends MaximizableViewController {
 
                 if (vBox.getChildren().size() == 1) {
                     vBox.getChildren().add(0, FindReplaceHBoxFactory.createFindReplaceHBox(codeArea.getSelectedText()));
-                    ((HBox) vBox.getChildren().getFirst()).getChildren().getFirst().requestFocus();
+                    showFindPanelFocus(vBox, 0);
                 } else {
-                    vBox.getChildren().removeFirst();
+                    hideFindPanel(vBox);
                 }
             } else if (keyEvent.getCode().equals(KeyCode.R)) {
                 VBox vBox = (VBox) uiState.getEditorTabPane().getSelectionModel().getSelectedItem().getContent();
@@ -320,12 +320,41 @@ public class EditorViewController extends MaximizableViewController {
 
                 if (vBox.getChildren().size() == 1) {
                     vBox.getChildren().add(0, FindReplaceHBoxFactory.createFindReplaceHBox(codeArea.getSelectedText()));
-                    ((HBox) vBox.getChildren().getFirst()).getChildren().get(1).requestFocus();
+                    showFindPanelFocus(vBox, 1);
                 } else {
-                    vBox.getChildren().removeFirst();
+                    hideFindPanel(vBox);
                 }
             }
         }
+    }
+
+    /**
+     * Removes the find/replace panel and forces the tab to be laid out and repainted, then returns focus to the editor.
+     */
+    private void hideFindPanel(VBox vBox) {
+        vBox.getChildren().removeFirst();
+        vBox.requestLayout();
+        Platform.runLater(() -> {
+            vBox.applyCss();
+            vBox.layout();
+            if (vBox.getChildren().getLast() instanceof CodeArea codeArea) {
+                codeArea.requestFocus();
+            }
+        });
+    }
+
+    /**
+     * Forces the freshly added find/replace panel to be laid out and painted, then focuses one of its fields.
+     */
+    private void showFindPanelFocus(VBox vBox, int fieldIndex) {
+        vBox.requestLayout();
+        Platform.runLater(() -> {
+            if (vBox.getChildren().getFirst() instanceof HBox panel) {
+                vBox.applyCss();
+                vBox.layout();
+                panel.getChildren().get(fieldIndex).requestFocus();
+            }
+        });
     }
 
     /**
