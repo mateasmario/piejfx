@@ -5,6 +5,7 @@ import com.bwxor.piejfx.factory.ContextMenuFactory;
 import com.bwxor.piejfx.factory.FindReplaceHBoxFactory;
 import com.bwxor.piejfx.service.SearchInFilesDialogService;
 import com.bwxor.piejfx.state.*;
+import com.bwxor.piejfx.type.ReloadConvertOption;
 import com.bwxor.plugin.dto.TabState;
 import com.bwxor.plugin.type.RemoveSelectedTabFromPaneOption;
 import javafx.application.Platform;
@@ -20,6 +21,8 @@ import javafx.stage.Stage;
 import org.fxmisc.richtext.CodeArea;
 
 import java.io.File;
+import java.nio.CharBuffer;
+import java.nio.charset.CharacterCodingException;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -389,30 +392,105 @@ public class EditorViewController extends MaximizableViewController {
             return;
         }
 
-        // If it's an opened file, re-read it with the new encoding
-        if (codeAreaState.getOpenedFile() != null) {
-            try {
-                String content = new String(Files.readAllBytes(codeAreaState.getOpenedFile().toPath()), selectedCharset);
-                // Strip BOM if present
-                if (content.startsWith("\uFEFF")) {
-                    content = content.substring(1);
-                }
+        if (selectedCharset.equals(codeAreaState.getCharset())) {
+            return;
+        }
 
-                codeArea.replaceText(content);
-                codeArea.moveTo(0);
-                codeArea.requestFollowCaret();
-
-                // Update the charset in the state
-                codeAreaState.setCharset(selectedCharset);
-                encodingMenuButton.setText(selectedCharset.displayName());
-
-            } catch (Exception e) {
-                serviceState.getNotificationService().showNotificationOk("Error while trying to re-open the file with the selected encoding.");
-            }
-        } else {
-            // For untitled tabs, just set the charset for future saves
+        // Untitled tabs have no file on disk: just remember the charset for future saves
+        if (codeAreaState.getOpenedFile() == null) {
             codeAreaState.setCharset(selectedCharset);
             encodingMenuButton.setText(selectedCharset.displayName());
+            return;
+        }
+
+        String message = "Reload the file in the editor as " + selectedCharset.displayName()
+                + ", or convert the file by saving it as " + selectedCharset.displayName() + "?";
+        if (!codeAreaState.isSaved()) {
+            message += "\nReload discards your unsaved changes; convert saves them.";
+        }
+
+        ReloadConvertOption option = serviceState.getNotificationReloadConvertService()
+                .showNotificationReloadConvert(message);
+
+        if (ReloadConvertOption.RELOAD.equals(option)) {
+            reloadWithEncoding(selectedTab, codeArea, codeAreaState, selectedCharset);
+        } else if (ReloadConvertOption.CONVERT.equals(option)) {
+            convertToEncoding(codeArea, codeAreaState, selectedCharset);
+        }
+    }
+
+    /**
+     * Re-reads the file from disk using the given charset and shows it in the editor. The file itself is not modified.
+     */
+    private void reloadWithEncoding(Tab tab, CodeArea codeArea, CodeAreaState.IndividualState codeAreaState, Charset charset) {
+        try {
+            String content = new String(Files.readAllBytes(codeAreaState.getOpenedFile().toPath()), charset);
+            // Strip BOM if present
+            if (content.startsWith("\uFEFF")) {
+                content = content.substring(1);
+            }
+
+            // The editor now mirrors the disk again, so the replacement must not mark the tab as modified
+            codeAreaState.setJustOpenedFile(true);
+            codeArea.replaceText(content);
+            codeAreaState.setJustOpenedFile(false);
+            codeArea.moveTo(0);
+            codeArea.requestFollowCaret();
+
+            reapplyHighlighting(codeArea, codeAreaState);
+
+            codeAreaState.setSaved(true);
+            tab.setText(codeAreaState.getOpenedFile().getName());
+            UIState.instance.getTitleBarLabel().setText(codeAreaState.getOpenedFile().getName());
+
+            codeAreaState.setCharset(charset);
+            encodingMenuButton.setText(charset.displayName());
+        } catch (Exception e) {
+            ServiceState.instance.getNotificationService().showNotificationOk("Error while trying to re-open the file with the selected encoding.");
+        }
+    }
+
+    /**
+     * Re-saves the editor content to the opened file using the given charset.
+     * The file is left untouched if the content cannot be represented in that charset.
+     */
+    private void convertToEncoding(CodeArea codeArea, CodeAreaState.IndividualState codeAreaState, Charset charset) {
+        ServiceState serviceState = ServiceState.instance;
+
+        // Encode up front so that a failure cannot leave a truncated file behind
+        try {
+            charset.newEncoder().encode(CharBuffer.wrap(codeAreaState.getContent()));
+        } catch (CharacterCodingException | UnsupportedOperationException e) {
+            serviceState.getNotificationService().showNotificationOk("The file contains characters that cannot be represented in " + charset.displayName() + ". Nothing was changed.");
+            return;
+        }
+
+        Charset previousCharset = codeAreaState.getCharset();
+        codeAreaState.setCharset(charset);
+
+        boolean saved;
+        try {
+            saved = serviceState.getFileService().saveFile();
+        } catch (RuntimeException e) {
+            // saveFile already told the user about the error
+            saved = false;
+        }
+
+        if (saved) {
+            reapplyHighlighting(codeArea, codeAreaState);
+            encodingMenuButton.setText(charset.displayName());
+        } else {
+            codeAreaState.setCharset(previousCharset);
+        }
+    }
+
+    /**
+     * Recomputes the syntax highlighting (from the grammar matching the file extension) so that the
+     * tab keeps its code style after the encoding changed.
+     */
+    private void reapplyHighlighting(CodeArea codeArea, CodeAreaState.IndividualState codeAreaState) {
+        if (codeAreaState.getGrammar() != null) {
+            ServiceState.instance.getGrammarService().resetCodeAreaStyle(codeArea, codeAreaState);
         }
     }
 }

@@ -10,6 +10,7 @@ public class ServiceState {
     private FolderTreeViewService folderTreeViewService;
     private GrammarService grammarService;
     private NotificationService notificationService;
+    private NotificationReloadConvertService notificationReloadConvertService;
     private FileService fileService;
     private ResizeService resizeService;
     private ResourceService resourceService;
@@ -88,6 +89,13 @@ public class ServiceState {
         return notificationService;
     }
 
+    public NotificationReloadConvertService getNotificationReloadConvertService() {
+        if (notificationReloadConvertService == null) {
+            notificationReloadConvertService = new NotificationReloadConvertService();
+        }
+
+        return notificationReloadConvertService;
+    }
     public FileService getFileService() {
         if (fileService == null) {
             fileService = new FileService();
