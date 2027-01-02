@@ -4,6 +4,7 @@ import com.bwxor.piejfx.connector.LocalPtyProcessTtyConnector;
 import com.bwxor.piejfx.listener.AutofillChangeListener;
 import com.bwxor.piejfx.provider.ThemeBasedSettingsProvider;
 import com.bwxor.piejfx.state.CodeAreaState;
+import com.bwxor.piejfx.state.FolderTreeViewState;
 import com.bwxor.piejfx.state.ServiceState;
 import com.bwxor.piejfx.state.TerminalState;
 import com.bwxor.piejfx.state.UIState;
@@ -26,8 +27,10 @@ import javafx.scene.layout.VBox;
 import org.fxmisc.richtext.CodeArea;
 import org.fxmisc.richtext.LineNumberFactory;
 
+import java.io.File;
 import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 public class TabFactory {
@@ -240,8 +243,9 @@ public class TabFactory {
         try {
             Map<String, String> envs = System.getenv();
             String[] command;
+            boolean defaultShell = cmdToRun == null || cmdToRun.isEmpty();
 
-            if (cmdToRun == null || cmdToRun.isEmpty()) {
+            if (defaultShell) {
                 if (Platform.isWindows()) {
                     command = new String[]{"cmd.exe"};
                 } else {
@@ -253,12 +257,46 @@ public class TabFactory {
                 command = cmdToRun.split("\\u0000");
             }
 
-            PtyProcess process = new PtyProcessBuilder().setCommand(command).setEnvironment(envs).start();
+            PtyProcessBuilder builder = new PtyProcessBuilder().setCommand(command).setEnvironment(envs);
+            if (defaultShell) {
+                // Only the default shell starts in the resolved location; commands run by plugins keep their own cwd.
+                builder.setDirectory(resolveDefaultTerminalDirectory());
+            }
+            PtyProcess process = builder.start();
             return new CreateTtyConnectorResponse(
                     new LocalPtyProcessTtyConnector(process, StandardCharsets.UTF_8),
                     command[0]);
         } catch (Exception e) {
             throw new IllegalStateException(e);
         }
+    }
+
+    /**
+     * Picks the working directory for a new default terminal:
+     * the opened folder, else the parent of the selected tab's file, else the user's home directory.
+     */
+    private static String resolveDefaultTerminalDirectory() {
+        File openedFolder = FolderTreeViewState.instance.getOpenedFolder();
+        if (openedFolder != null && openedFolder.isDirectory()) {
+            return openedFolder.getAbsolutePath();
+        }
+
+        TabPane editorTabPane = UIState.instance.getEditorTabPane();
+        if (editorTabPane != null) {
+            int selectedIndex = editorTabPane.getSelectionModel().getSelectedIndex();
+            List<CodeAreaState.IndividualState> states = CodeAreaState.instance.getIndividualStates();
+            if (selectedIndex >= 0 && selectedIndex < states.size()) {
+                File openedFile = states.get(selectedIndex).getOpenedFile();
+                if (openedFile != null) {
+                    File parent = openedFile.getAbsoluteFile().getParentFile();
+                    if (parent != null && parent.isDirectory()) {
+                        return parent.getAbsolutePath();
+                    }
+                }
+            }
+        }
+
+        // Works on every OS: Windows resolves to e.g. C:\Users\<name>, Unix-like systems to /home/<name> or /Users/<name>
+        return System.getProperty("user.home");
     }
 }
