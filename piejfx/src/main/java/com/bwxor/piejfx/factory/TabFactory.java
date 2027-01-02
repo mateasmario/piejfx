@@ -32,6 +32,7 @@ import java.util.Map;
 
 public class TabFactory {
     private static final String TAB_REPLACEMENT = "    ";
+    private static final int ZOOM_STEP = 2;
 
     public static Tab createEditorTab(String title) {
         ServiceState serviceState = ServiceState.instance;
@@ -77,19 +78,11 @@ public class TabFactory {
             if (e.isControlDown()) {
                 CodeAreaState.IndividualState individualState = CodeAreaState.instance.getIndividualStates().get(Integer.parseInt(codeArea.getId()));
 
-                if (e.getCode().equals(KeyCode.ADD)) {
-                    individualState.setFontSize(individualState.getFontSize() + 2);
-                } else if (e.getCode().equals(KeyCode.SUBTRACT)) {
-                    individualState.setFontSize(individualState.getFontSize() - 2);
+                if (isZoomInKey(e.getCode())) {
+                    zoom(codeArea, individualState, ZOOM_STEP);
+                } else if (isZoomOutKey(e.getCode())) {
+                    zoom(codeArea, individualState, -ZOOM_STEP);
                 }
-
-                codeArea.setStyle(String.format(
-                        "-fx-font-size: %dpt; " +
-                                "-fx-font-family: 'JetBrains Mono'; " +
-                                "-fx-font-feature-settings: 'liga' 1, 'calt' 1;",
-                        individualState.getFontSize()
-                ));
-
             }
 
             uiState.getNumCharsLabel().setText(codeArea.getText().length() + " chars");
@@ -104,18 +97,7 @@ public class TabFactory {
                     if (e.isControlDown()) {
                         CodeAreaState.IndividualState individualState = CodeAreaState.instance.getIndividualStates().get(Integer.parseInt(codeArea.getId()));
 
-                        if (e.getDeltaY() > 0) {
-                            individualState.setFontSize(individualState.getFontSize() + 2);
-                        } else {
-                            individualState.setFontSize(individualState.getFontSize() - 2);
-                        }
-
-                        codeArea.setStyle(String.format(
-                                "-fx-font-size: %dpt; " +
-                                        "-fx-font-family: 'JetBrains Mono'; " +
-                                        "-fx-font-feature-settings: 'liga' 1, 'calt' 1;",
-                                individualState.getFontSize()
-                        ));
+                        zoom(codeArea, individualState, e.getDeltaY() > 0 ? ZOOM_STEP : -ZOOM_STEP);
                     }
                 }
         );
@@ -215,6 +197,25 @@ public class TabFactory {
         return tab;
     }
 
+    private static boolean isZoomInKey(KeyCode code) {
+        return code == KeyCode.ADD || code == KeyCode.PLUS || code == KeyCode.EQUALS;
+    }
+
+    private static boolean isZoomOutKey(KeyCode code) {
+        return code == KeyCode.SUBTRACT || code == KeyCode.MINUS;
+    }
+
+    private static void zoom(CodeArea codeArea, CodeAreaState.IndividualState individualState, int delta) {
+        individualState.setFontSize(individualState.getFontSize() + delta);
+
+        codeArea.setStyle(String.format(
+                "-fx-font-size: %dpt; " +
+                        "-fx-font-family: 'JetBrains Mono'; " +
+                        "-fx-font-feature-settings: 'liga' 1, 'calt' 1;",
+                individualState.getFontSize()
+        ));
+    }
+
     public static Tab createTerminalTab(String cmdToRun) {
         Tab tab = new Tab();
 
@@ -249,7 +250,7 @@ public class TabFactory {
                     envs.put("TERM", "xterm-256color");
                 }
             } else {
-                command = cmdToRun.split("\u0000");
+                command = cmdToRun.split("\\u0000");
             }
 
             PtyProcess process = new PtyProcessBuilder().setCommand(command).setEnvironment(envs).start();

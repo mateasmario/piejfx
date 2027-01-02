@@ -28,8 +28,8 @@
             </AnchorPane>
             <AnchorPane styleClass="main-content">
                 <VBox alignment="TOP_CENTER" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308"
-                      prefHeight="500.0" prefWidth="400.0" AnchorPane.bottomAnchor="20.0" AnchorPane.leftAnchor="20.0"
-                      AnchorPane.rightAnchor="20.0" AnchorPane.topAnchor="20.0" VBox.vgrow="ALWAYS">
+                      prefHeight="500.0" prefWidth="400.0" AnchorPane.bottomAnchor="20.0" AnchorPane.leftAnchor="12.0"
+                      AnchorPane.rightAnchor="12.0" AnchorPane.topAnchor="20.0" VBox.vgrow="ALWAYS">
                     <ScrollPane fitToWidth="true" style="-fx-background-color: transparent;">
                         <GridPane hgap="20" vgap="8">
                             <columnConstraints>
@@ -38,72 +38,87 @@
                             </columnConstraints>
 
                             <children>
-                                <Label text="Save File" GridPane.columnIndex="0" GridPane.rowIndex="0"/>
+                                <Label text="Zoom in" GridPane.columnIndex="0" GridPane.rowIndex="0"/>
                                 <HBox spacing="7" alignment="CENTER_LEFT" GridPane.columnIndex="1"
                                       GridPane.rowIndex="0">
+                                    <Label text="Ctrl" styleClass="cheatsheet-key"/>
+                                    <Label text="+" styleClass="cheatsheet-key"/>
+                                </HBox>
+
+                                <Label text="Zoom out" GridPane.columnIndex="0" GridPane.rowIndex="1"/>
+                                <HBox spacing="7" alignment="CENTER_LEFT" GridPane.columnIndex="1"
+                                      GridPane.rowIndex="1">
+                                    <Label text="Ctrl" styleClass="cheatsheet-key"/>
+                                    <Label text="-" styleClass="cheatsheet-key"/>
+                                </HBox>
+
+                                <Label text="Save File" GridPane.columnIndex="0" GridPane.rowIndex="2"/>
+                                <HBox spacing="7" alignment="CENTER_LEFT" GridPane.columnIndex="1"
+                                      GridPane.rowIndex="2">
                                     <Label text="Ctrl" styleClass="cheatsheet-key"/>
                                     <Label text="S" styleClass="cheatsheet-key"/>
                                 </HBox>
 
-                                <Label text="Save as..." GridPane.columnIndex="0" GridPane.rowIndex="1"/>
+                                <Label text="Save as..." GridPane.columnIndex="0" GridPane.rowIndex="3"/>
                                 <HBox spacing="7" alignment="CENTER_LEFT" GridPane.columnIndex="1"
-                                      GridPane.rowIndex="1">
+                                      GridPane.rowIndex="3">
                                     <Label text="Ctrl" styleClass="cheatsheet-key"/>
                                     <Label text="Shift" styleClass="cheatsheet-key"/>
                                     <Label text="S" styleClass="cheatsheet-key"/>
                                 </HBox>
 
-                                <Label text="Toggle Terminal" GridPane.columnIndex="0" GridPane.rowIndex="2"/>
+                                <Label text="Toggle Terminal" GridPane.columnIndex="0" GridPane.rowIndex="4"/>
                                 <HBox spacing="7" alignment="CENTER_LEFT" GridPane.columnIndex="1"
-                                      GridPane.rowIndex="2">
+                                      GridPane.rowIndex="4">
                                     <Label text="Ctrl" styleClass="cheatsheet-key"/>
                                     <Label text="B" styleClass="cheatsheet-key"/>
                                 </HBox>
 
-                                <Label text="Toggle Sidebar" GridPane.columnIndex="0" GridPane.rowIndex="3"/>
+                                <Label text="Toggle Sidebar" GridPane.columnIndex="0" GridPane.rowIndex="5"/>
                                 <HBox spacing="7" alignment="CENTER_LEFT" GridPane.columnIndex="1"
-                                      GridPane.rowIndex="3">
+                                      GridPane.rowIndex="5">
                                     <Label text="Ctrl" styleClass="cheatsheet-key"/>
                                     <Label text="G" styleClass="cheatsheet-key"/>
                                 </HBox>
 
-                                <Label text="Duplicate Line" GridPane.columnIndex="0" GridPane.rowIndex="4"/>
+                                <Label text="Duplicate Line" GridPane.columnIndex="0" GridPane.rowIndex="6"/>
                                 <HBox spacing="7" alignment="CENTER_LEFT" GridPane.columnIndex="1"
-                                      GridPane.rowIndex="4">
+                                      GridPane.rowIndex="6">
                                     <Label text="Ctrl" styleClass="cheatsheet-key"/>
                                     <Label text="D" styleClass="cheatsheet-key"/>
                                 </HBox>
 
-                                <Label text="Cut entire line" GridPane.columnIndex="0" GridPane.rowIndex="5"/>
+                                <Label text="Cut entire line" GridPane.columnIndex="0" GridPane.rowIndex="7"/>
                                 <HBox spacing="7" alignment="CENTER_LEFT" GridPane.columnIndex="1"
-                                      GridPane.rowIndex="5">
+                                      GridPane.rowIndex="7">
                                     <Label text="Ctrl" styleClass="cheatsheet-key"/>
                                     <Label text="X" styleClass="cheatsheet-key"/>
                                 </HBox>
 
-                                <Label text="Copy entire line" GridPane.columnIndex="0" GridPane.rowIndex="6"/>
+                                <Label text="Copy entire line" GridPane.columnIndex="0" GridPane.rowIndex="8"/>
                                 <HBox spacing="7" alignment="CENTER_LEFT" GridPane.columnIndex="1"
-                                      GridPane.rowIndex="6">
+                                      GridPane.rowIndex="8">
                                     <Label text="Ctrl" styleClass="cheatsheet-key"/>
                                     <Label text="C" styleClass="cheatsheet-key"/>
                                 </HBox>
 
-                                <Label text="Search in Files" GridPane.columnIndex="0" GridPane.rowIndex="7"/>
+                                <Label text="Search in Files" GridPane.columnIndex="0" GridPane.rowIndex="9"/>
                                 <HBox spacing="7" alignment="CENTER_LEFT" GridPane.columnIndex="1"
-                                      GridPane.rowIndex="7">
+                                      GridPane.rowIndex="9">
                                     <Label text="Ctrl" styleClass="cheatsheet-key"/>
                                     <Label text="Shift" styleClass="cheatsheet-key"/>
                                     <Label text="F" styleClass="cheatsheet-key"/>
                                 </HBox>
 
-                                <Label text="Quick Open File" GridPane.columnIndex="0" GridPane.rowIndex="8"/>
+                                <Label text="Quick Open File" GridPane.columnIndex="0" GridPane.rowIndex="10"/>
                                 <HBox spacing="7" alignment="CENTER_LEFT" GridPane.columnIndex="1"
-                                      GridPane.rowIndex="8">
+                                      GridPane.rowIndex="10">
                                     <Label text="Ctrl" styleClass="cheatsheet-key"/>
                                     <Label text="Shift" styleClass="cheatsheet-key"/>
                                     <Label text="N" styleClass="cheatsheet-key"/>
                                 </HBox>
-                            </children>
+
+</children>
                         </GridPane>
                     </ScrollPane>
                 </VBox>
